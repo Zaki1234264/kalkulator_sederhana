@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kalkulator Responsif & Animasi</title>
+  <style>
+    :root{
+      --bg:#0f1724; /* dark navy */
+      --card:#0b1220;
+      --accent:#60a5fa; /* blue-400 */
+      --accent-2:#34d399; /* green-400 */
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#071026);color:#e6eef8}
+
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+
+    /* Card */
+    .card{
+      width:100%;max-width:420px;border-radius:16px;padding:20px;background:linear-gradient(180deg,var(--card),#071022);box-shadow:0 10px 30px rgba(2,6,23,0.6);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.03);transform:translateY(-8px);animation:pop .6s cubic-bezier(.2,.9,.2,1);
+    }
+
+    @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+    header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700;color:#021124;box-shadow:0 6px 18px rgba(96,165,250,0.12)}
+    h1{font-size:18px;margin:0}
+    p.sub{margin:0;color:var(--muted);font-size:13px}
+
+    /* Display */
+    .display{background:var(--glass);padding:14px;border-radius:12px;margin:14px 0;color:#e6eef8;min-height:64px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
+    .history{font-size:13px;color:var(--muted);opacity:0.9;letter-spacing:0.2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .output{font-size:28px;font-weight:600;margin-top:6px;word-break:break-all}
+
+    /* Buttons grid */
+    .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+    button.key{padding:16px 0;border-radius:12px;border:0;background:var(--glass-2);color:#e6eef8;font-size:18px;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s ease,box-shadow .12s ease}
+    button.key:active{transform:translateY(2px)}
+
+    button.op{background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);}
+    button.accent{background:linear-gradient(180deg,var(--accent),#2b8ee6);color:#021124;font-weight:700;box-shadow:0 6px 18px rgba(96,165,250,0.12)}
+    button.warn{background:linear-gradient(180deg,#fb7185,#ef4444);color:#fff}
+
+    /* ripple */
+    .ripple{position:absolute;border-radius:999px;transform:scale(0);animation:ripple .6s linear;opacity:0.6;background:rgba(255,255,255,0.12)}
+    @keyframes ripple{to{transform:scale(8);opacity:0}} 
+
+    /* small screens tweaks */
+    @media (max-width:420px){
+      .card{padding:16px;border-radius:14px}
+      .output{font-size:22px}
+      .logo{width:44px;height:44px}
+    }
+
+    /* extra micro-animations */
+    .flash{animation:flash .6s ease}
+    @keyframes flash{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--muted);font-size:13px}
+    .small{font-size:12px;color:var(--muted)}
+
+    /* responsive for landscape wide screens */
+    @media(min-width:900px){.wrap{padding:60px}.card{max-width:520px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="Kalkulator responsif">
+      <header>
+        <div class="logo">K</div>
+        <div>
+          <h1>Kalkulator Cantik</h1>
+          <p class="sub">Responsif • Animasi • Keyboard-friendly</p>
+        </div>
+      </header>
+
+      <div class="display" id="display">
+        <div class="history" id="history">&nbsp;</div>
+        <div class="output" id="output">0</div>
+      </div>
+
+      <div class="pad" id="pad">
+        <!-- row 1 -->
+        <button class="key op" data-key="C" aria-label="clear">C</button>
+        <button class="key op" data-key="()" aria-label="parentheses">( )</button>
+        <button class="key op" data-key="%" aria-label="persen">%</button>
+        <button class="key op" data-key="/" aria-label="bagi">÷</button>
+
+        <!-- row 2 -->
+        <button class="key" data-key="7">7</button>
+        <button class="key" data-key="8">8</button>
+        <button class="key" data-key="9">9</button>
+        <button class="key op" data-key="*">×</button>
+
+        <!-- row 3 -->
+        <button class="key" data-key="4">4</button>
+        <button class="key" data-key="5">5</button>
+        <button class="key" data-key="6">6</button>
+        <button class="key op" data-key="-">−</button>
+
+        <!-- row 4 -->
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key op" data-key="+">+</button>
+
+        <!-- row 5 -->
+        <button class="key" data-key="0" style="grid-column:span 2">0</button>
+        <button class="key" data-key=".">.</button>
+        <button class="key accent" data-key="=" aria-label="sama dengan">=</button>
+    </div>
+
+    <div class="footer">
+        <span class="small">Tip: gunakan keyboard (0-9 + - * / Enter Esc)</span>
+        <span class="small">Made with zaki </span>
+    </div>
+    </div>
+</div>
+
+<script>
+    // Kalkulator sederhana: evaluasi aman dengan parser kecil
+    (function(){
+      const display = document.getElementById('display');
+      const output = document.getElementById('output');
+      const historyEl = document.getElementById('history');
+      const pad = document.getElementById('pad');
+
+      let expr = '';
+      let lastResult = null;
+
+      function update(){
+        historyEl.textContent = expr || '\u00A0';
+        output.textContent = expr ? expr : '0';
+      }
+
+      function safeEval(s){
+        // Hapus karakter yang tidak diijinkan
+        if(!s) return '';
+        // ganti tanda ÷ × − dengan opsional
+        s = s.replace(/÷/g, '/').replace(/×/g,'*').replace(/−/g,'-');
+        // allow only digits, operators, parentheses, dot and percentage
+        if(/[^0-9+\-*/(). %]/.test(s)) return null;
+
+        try{
+          // handle percent: '50%' -> (50/100)
+          s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+          // evaluate using Function to isolate scope
+          // eslint-disable-next-line no-new-func
+          const fn = new Function('return ('+s+')');
+          const val = fn();
+          if(!isFinite(val)) return null;
+          return val;
+        }catch(e){
+          return null;
+        }
+      }
+
+      function press(key){
+        // visual flash on card
+        document.querySelector('.card').classList.remove('flash');
+        void document.querySelector('.card').offsetWidth;
+        document.querySelector('.card').classList.add('flash');
+
+        if(key === 'C'){
+          expr = '';
+          lastResult = null;
+          update();
+          return;
+        }
+
+        if(key === '='){
+          const val = safeEval(expr);
+          if(val === null){
+            output.textContent = 'Error';
+            setTimeout(()=> update(), 900);
+            return;
+          }
+          lastResult = String(val);
+          expr = lastResult;
+          update();
+          return;
+        }
+
+        if(key === '()'){
+          // simple parentheses toggle: add () or close
+          if(expr.endsWith('(')) expr += ')';
+          else if(!expr.includes('(') || /[+\-*/(]$/.test(expr)) expr += '()';
+          else expr += '*()';
+          update();
+          return;
+        }
+
+        // support keyboard-like input
+        if(key === '%'){
+          expr += '%'; update(); return;
+        }
+
+        // prevent consecutive operators
+        if(/[+\-*/]/.test(key)){
+          if(expr === '' && key !== '-') return; // don't start with operator except '-'
+          if(/[+\-*/]$/.test(expr)){
+            expr = expr.slice(0,-1) + key; update(); return;
+          }
+        }
+
+        expr += key;
+        update();
+      }
+
+      // ripple effect
+      function rippleEffect(target, e){
+        const r = document.createElement('span');
+        r.className = 'ripple';
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        r.style.width = r.style.height = size + 'px';
+        r.style.left = (e.clientX - rect.left - size/2) + 'px';
+        r.style.top = (e.clientY - rect.top - size/2) + 'px';
+        target.appendChild(r);
+        setTimeout(()=> r.remove(), 600);
+      }
+
+      pad.addEventListener('click', function(ev){
+        const btn = ev.target.closest('button');
+        if(!btn) return;
+        const key = btn.dataset.key;
+        rippleEffect(btn, ev);
+        press(key);
+      });
+
+      // keyboard support
+      window.addEventListener('keydown', function(e){
+        if(e.key === 'Enter') { press('='); e.preventDefault(); return; }
+        if(e.key === 'Escape') { press('C'); return; }
+        if(e.key === '%') { press('%'); return; }
+        if(['+','-','*','/','.','(',')'].includes(e.key)) { press(e.key); return; }
+        if(/^[0-9]$/.test(e.key)) { press(e.key); return; }
+      });
+
+      // init
+      update();
+
+      // small responsiveness: adapt font size in output
+      const resizeObserver = new ResizeObserver(()=>{
+        const w = output.clientWidth;
+        if(w < 140) output.style.fontSize = '18px';
+        else if(w < 200) output.style.fontSize = '22px';
+        else output.style.fontSize = '28px';
+      });
+      resizeObserver.observe(output);
+
+    })();
+  </script>
+</body>
+</html>
